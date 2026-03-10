@@ -1,0 +1,88 @@
+@extends('layouts.admin')
+
+@section('content')
+
+    {{-- Page Heading --}}
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Data Pasien (Eloquent)</h1>
+        <a href="{{ route('pasien.create') }}" class="btn btn-primary btn-sm shadow-sm">
+            <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Tambah Pasien
+        </a>
+    </div>
+
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> {{ session('success') }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    @endif
+
+    {{-- Tabel Data Pasien --}}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Daftar Pasien</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th width="5%">No</th>
+                            <th>Nama Pasien</th>
+                            <th>Alamat</th>
+                            <th>No Telp</th>
+                            <th>L/P</th>
+                            <th>Tgl Lahir</th>
+                            <th width="15%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($pasien as $item)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ $item->nama_pasien }}</td>
+                                <td>{{ $item->alamat }}</td>
+                                <td>{{ $item->no_telp }}</td>
+                                <td>{{ $item->jenis_kelamin }}</td>
+                                <td>{{ \Carbon\Carbon::parse($item->tanggal_lahir)->format('d/m/Y') }}</td>
+                                <td class="text-center">
+                                    <a href="{{ route('pasien.edit', $item->id) }}" class="btn btn-warning btn-sm mb-1">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form action="{{ route('pasien.destroy', $item->id) }}" method="POST"
+                                        style="display:inline-block;"
+                                        onsubmit="return confirm('Yakin ingin menghapus data {{ $item->nama_pasien }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm mb-1">
+                                            <i class="fas fa-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">Belum ada data pasien.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+@endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function () {
+            $('#dataTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json'
+                }
+            });
+        });
+    </script>
+@endpush
